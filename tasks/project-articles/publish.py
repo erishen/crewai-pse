@@ -164,7 +164,13 @@ def _fetch_post_title(link: str) -> str | None:
         with urllib.request.urlopen(req) as resp:
             data = json.loads(resp.read().decode())
             if isinstance(data, list) and data:
-                return data[0].get("title", {}).get("rendered")
+                # 站点的 REST 可能把 title 直接返回成字符串（非 {rendered, raw} 结构），
+                # 旧写法 .get("rendered") 会在这种响应上抛 'str' object has no attribute 'get'。
+                title = data[0].get("title")
+                if isinstance(title, dict):
+                    return title.get("rendered") or title.get("raw")
+                if isinstance(title, str):
+                    return title
     except Exception as e:
         print(f"  ⚠️ 获取文章真实标题失败：{e}")
     return None
@@ -179,6 +185,11 @@ def _update_links_page(project_key: str, pub_info: dict) -> None:
     """
     if not WP_APP_PASSWORD:
         print("  ⚠️ 未设置 WP_APP_PASSWORD，跳过链接页面更新")
+        return
+
+    if not LINKS_PAGE_ID:
+        # LINKS_PAGE_ID=0 表示站点没有文章目录页，这一步是可选增强，不是发布前置条件。
+        print("  ⏭ 未配置目录页（LINKS_PAGE_ID=0），跳过链接页面更新")
         return
 
     if "zh" not in pub_info:
@@ -209,6 +220,12 @@ def _update_links_page(project_key: str, pub_info: dict) -> None:
         with urllib.request.urlopen(req) as resp:
             page_data = json.loads(resp.read().decode())
             current_content = page_data.get("content", {}).get("raw", "")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            print(f"  ⏭ 目录页 id={LINKS_PAGE_ID} 不存在（404），跳过链接页面更新")
+        else:
+            print(f"  ⚠️ 获取链接页面失败：{e}")
+        return
     except Exception as e:
         print(f"  ⚠️ 获取链接页面失败：{e}")
         return
