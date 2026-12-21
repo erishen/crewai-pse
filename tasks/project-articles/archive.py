@@ -38,14 +38,19 @@ def _on_disk_keys() -> set:
     if not WP_TOOLS_DIR:
         return keys
     for lang in ("zh", "en"):
-        d = WP_TOOLS_DIR / "articles" / lang
-        if not d.is_dir():
-            continue
-        for f in d.glob(f"*-{lang}.md"):
-            stem = f.name[: -(len(lang) + 4)]  # strip "-zh.md" / "-en.md"
-            key = stem.replace("_", "-")
-            if key:
-                keys.add(key)
+        # 已归档区（articles/{zh,en}）+ 待归档区（articles/pse/{zh,en}）都要扫。
+        # 归档前正文只在 pse/ 里；只扫已归档区会让 pse-only 项目（legacy、nsgm-cli）
+        # 在 main() 守卫处被误判成非法项目名 → 用法错误退出 → 永远归档不掉。
+        # 待归档文件可能用连字符名（nsgm-cli-zh.md），故 stem 同时归一 _/-。
+        for sub in (lang, f"pse/{lang}"):
+            d = WP_TOOLS_DIR / "articles" / sub
+            if not d.is_dir():
+                continue
+            for f in d.glob(f"*-{lang}.md"):
+                stem = f.name[: -(len(lang) + 4)]  # strip "-zh.md" / "-en.md"
+                key = stem.replace("_", "-")
+                if key:
+                    keys.add(key)
     return keys
 
 
@@ -133,20 +138,26 @@ def main():
 
     archived = 0
     for lang in ("zh", "en"):
-        lang_slug = slug_zh if lang == "zh" else slug_en
-        src = ARTICLES_DIR / lang / f"{lang_slug}.md"
-        # 兼容旧文件名（无语言后缀）
-        if not src.exists():
-            legacy = ARTICLES_DIR / lang / f"{slug}.md"
-            if legacy.exists():
-                src = legacy
-                lang_slug = slug
-        if not src.exists():
+        canonical = slug_zh if lang == "zh" else slug_en  # 下划线规范名，dest 始终用它
+        # 源文件名历史上 _/- 混用（rattle_vs_lume vs nsgm-cli）。按规范下划线名找，
+        # 找不到再退到连字符名与无语言后缀的旧名；dest 统一落到下划线规范名，
+        # 使后续 build-juejin-from-zh（SLUG_ZH=下划线）能读到归档副本。
+        candidates = [
+            ARTICLES_DIR / lang / f"{canonical}.md",
+            ARTICLES_DIR / lang / f"{slug}.md",
+            ARTICLES_DIR / lang / f"{canonical.replace('_', '-')}.md",
+            ARTICLES_DIR / lang / f"{project_key}.md",
+            ARTICLES_DIR / lang / f"{project_key}-{lang}.md",
+        ]
+        src = next((c for c in candidates if c.exists()), None)
+        if src is None:
             print(f"  ⏭️  {lang} 文章不存在，跳过")
             continue
         dest_dir = WP_TOOLS_DIR / "articles" / lang
         dest_dir.mkdir(parents=True, exist_ok=True)
-        dest = dest_dir / f"{lang_slug}.md"
+        dest = dest_dir / f"{canonical}.md"
+        if src.name != f"{canonical}.md":
+            print(f"  ♻️  {lang} 源名 {src.name} → 归一为 {canonical}.md")
         # 归档即搬走工作副本：源码移动到 wordpress-tools/articles/{zh,en} 供
         # juejin/segmentfault/wechat 构建读取。translate/publish 在 pse/ 缺源时
         # 会从 wordpress-tools/articles/ 回读（见 run.py / publish.py 兜底逻辑），
