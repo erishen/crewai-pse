@@ -13,6 +13,8 @@ import os
 import shutil
 import subprocess
 import sys
+import tarfile
+from datetime import datetime
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -113,6 +115,39 @@ def rebuild_platform_copies(wp_tools_dir: Path, slug: str) -> None:
         print("  ⏭️ 微信副本跳过（无 zh 源）")
 
 
+def _backup_pse_files(slug: str):
+    """归档前把该项目在 pse/ 里的源文件打包快照，落 WP_TOOLS_DIR/.archive_backup/。
+
+    动机：articles/* 被 wordpress-tools 的 .gitignore 忽略（不在版本控制），
+    而归档用 shutil.move 把正文从 pse 搬进 articles/{zh,en} 且同名会覆盖，一旦误归档
+    （如未发布稿被过早归档）无法用 git 回退。这里 tar 一份，覆盖也留得住原件。
+    只备份、不阻断：失败仅告警继续。文件名 _/- 混用，故四种候选名都试。
+    """
+    if not WP_TOOLS_DIR or not ARTICLES_DIR:
+        return None
+    hy = slug.replace("_", "-")
+    files = []
+    for lang in ("zh", "en"):
+        for cand in (f"{slug}-{lang}.md", f"{slug}.md", f"{hy}-{lang}.md", f"{hy}.md"):
+            p = ARTICLES_DIR / lang / cand
+            if p.exists() and (p, f"{lang}/{cand}") not in files:
+                files.append((p, f"{lang}/{cand}"))
+    if not files:
+        return None
+    try:
+        bdir = WP_TOOLS_DIR / ".archive_backup"
+        bdir.mkdir(parents=True, exist_ok=True)
+        ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+        out = bdir / f"pse-{ts}-{slug}.tgz"
+        with tarfile.open(out, "w:gz") as tf:
+            for p, arcname in files:
+                tf.add(p, arcname=arcname)
+        return out
+    except Exception as e:  # noqa: BLE001 — 备份尽力而为，绝不因它中断归档
+        print(f"  ⚠️ pse 源快照失败（不阻断归档）：{e}")
+        return None
+
+
 def main():
     projects = _load_projects()
     if len(sys.argv) < 2 or sys.argv[1] not in projects:
@@ -137,6 +172,10 @@ def main():
         (ARTICLES_DIR / lang).mkdir(parents=True, exist_ok=True)
 
     archived = 0
+    # 搬动前先快照 pse 源（articles 不在 VCS、shutil.move 同名覆盖 → 需自带回退件）。
+    backup = _backup_pse_files(slug)
+    if backup:
+        print(f"  💾 归档前已快照 pse 源 → {backup}")
     for lang in ("zh", "en"):
         canonical = slug_zh if lang == "zh" else slug_en  # 下划线规范名，dest 始终用它
         # 源文件名历史上 _/- 混用（rattle_vs_lume vs nsgm-cli）。按规范下划线名找，
