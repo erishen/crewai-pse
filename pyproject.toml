@@ -5,7 +5,7 @@ description = "Task-agnostic Planner-Specialist-Evaluator (PSE) multi-agent fram
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "crewai[litellm]>=0.80,<1.0",
+    "crewai[litellm]>=1.14,<2.0",
     "python-dotenv>=1.0.0",
 ]
 
