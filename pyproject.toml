@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "crewai[litellm]>=1.14,<2.0",
+    "filelock>=4.3.0",
     "python-dotenv>=1.0.0",
 ]
 
