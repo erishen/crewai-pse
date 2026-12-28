@@ -16,7 +16,7 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))  # individular-invest
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))  # workspace root
 JSON_PATH = os.path.join(HERE, "projects-published.json")
 
 EN_README = "README.md"

@@ -7,7 +7,7 @@ Design notes:
 - Reads projects-published.json, which maps project -> {source_dir, published:{zh,en:{link,wp_id}}}.
 - Groups entries by `source_dir` so a repo with multiple articles (e.g. autogen-pse
   has 2) gets them all listed in one README.
-- Edits the LOCAL repo at individular-invest/<source_dir> directly (NO git clone).
+- Edits the LOCAL repo at workspace-root/<source_dir> directly (NO git clone).
 - EN README (README.md) gets only EN article links; ZH README (README.zh.md /
   README.zh-CN.md) gets only ZH links.
 - Idempotent: re-running reproduces the same content; only writes when changed.
@@ -24,7 +24,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))  # individular-invest
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(HERE))))  # workspace-root
 JSON_PATH = os.path.join(HERE, "projects-published.json")
 ARTICLES_DIR = os.path.join(ROOT, "personal", "personal-site", "wordpress-tools", "articles")
 

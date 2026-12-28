@@ -2,7 +2,7 @@
 """扫描大项目下有 github remote 的子项目，建议加入 projects.json。
 
 功能：
-1. 递归扫描 individular-invest 下的子目录，找有 .git 的项目
+1. 递归扫描工作区根下的子目录，找有 .git 的项目
 2. 检查 git remote origin 是否指向 github.com
 3. 过滤掉 _archived、github（第三方克隆）、node_modules、.venv 等目录
 4. 对比已有 projects.json，找出新增项目

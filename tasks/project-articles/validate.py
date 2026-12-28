@@ -40,8 +40,8 @@ ARTICLES_DIR = ROOT.parent.parent / "personal" / "personal-site" / "wordpress-to
 
 
 # 源码对拍根目录：projects.json 里的 source_dir 相对它解析。
-# 与 ARTICLES_DIR 同基：ROOT(crewai-pse) 的祖父目录即 individular-invest。
-SOURCE_ROOT = ROOT.parent.parent  # individular-invest
+# 与 ARTICLES_DIR 同基：ROOT(crewai-pse) 的祖父目录即工作区根。
+SOURCE_ROOT = ROOT.parent.parent  # workspace root
 
 # ── 源码真实性对拍（source-truth）────────────────────────
 # 仅做「软警告」，不阻断发布：文章里反引号包裹/代码块中的符号、命令、路径、
