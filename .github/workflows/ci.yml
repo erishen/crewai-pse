@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# 这个仓没有 CI：Makefile 里的 ruff / pytest 门禁此前只靠本地手工跑，
+# 而 uv 驱动的 lint 是"依赖装配正确才跑得动"的那类 —— 缺 dev extra 时
+# 会直接报错而不是静默通过，因此 CI 里跑的就是与本地相同的目标。
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ruff + pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+      - uses: astral-sh/setup-uv@v6
+      - name: make lint
+        run: make lint
+      - name: make test
+        run: make test
