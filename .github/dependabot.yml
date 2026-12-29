@@ -1,0 +1,22 @@
+version: 2
+
+# 这个仓库原先在仓库设置里留了两条指向同一目录的 Dependabot 配置
+# （`uv in /` 与 `uv in /.`）。前者正常跑完，后者每次都失败：
+#   Dependabot encountered an error performing the update
+#   Pull request already exists for litellm@1.101.3
+# 于是巡检每天把这条算成一次 CI failure。文件形式的配置会接管仓库设置里
+# 的旧条目，只保留下面这一个目录，重复任务随之消失。
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore(deps)"
+    ignore:
+      # crewai 1.x 的包元数据把 litellm 上限钉在 <1.101，而 1.101.3 已经
+      # 发布，Dependabot 只按 PyPI 最新版拉取，解析出的组合装不上
+      # （uv lock --upgrade-package litellm 只会停在 1.100.4）。
+      # 等 crewai 放开这个上限后再删掉这条。
+      - dependency-name: "litellm"
