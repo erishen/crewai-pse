@@ -27,6 +27,7 @@ sys.path.insert(0, str(CREWAI_PSE_ROOT / "src"))
 load_dotenv(CREWAI_PSE_ROOT / ".env")
 
 from crewai import Crew, Process, Task  # noqa: E402
+
 from crewai_pse import create_crew, create_writer  # noqa: E402
 from crewai_pse.config import settings  # noqa: E402
 from crewai_pse.tools import set_read_roots  # noqa: E402

@@ -18,6 +18,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.request as _urllib
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -51,8 +52,6 @@ for _pk in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
 # subprocess 调起的 node/axios 生效；本文件内 urllib.request.urlopen() 仍会裸直连，
 # 在国内访问海外 VPS 上的 erishen.cn 时直接失败。必须显式安装 ProxyHandler 让 urllib
 # 走代理，否则 _set_lang_meta / _update_links_page 等写入 meta 的请求会静默失败。
-import urllib.request as _urllib
-
 _urllib.install_opener(
     _urllib.build_opener(_urllib.ProxyHandler({"http": _PROXY, "https": _PROXY}))
 )
@@ -324,7 +323,7 @@ def _set_lang_meta(pub_info: dict) -> None:
             req = urllib.request.Request(url, data=data, method="POST")
             req.add_header("Authorization", f"Basic {auth}")
             req.add_header("Content-Type", "application/json")
-            with urllib.request.urlopen(req) as resp:
+            with urllib.request.urlopen(req):
                 print(f"  ✅ 已写入语言 meta: {url.split('/')[-1]} -> {list(body['meta'].keys())}")
         except Exception as e:
             print(f"  ⚠️ 写入语言 meta 失败 {url}: {e}")

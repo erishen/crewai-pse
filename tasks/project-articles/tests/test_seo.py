@@ -4,8 +4,6 @@ series_links 依赖 projects-published.json，测试用 monkeypatch 注入临时
 避免与真实清单耦合；同时验证「非 -pse 项目不注入兄弟内链」的守卫。
 """
 import json
-import tempfile
-from pathlib import Path
 
 import pipeline.seo as seo
 

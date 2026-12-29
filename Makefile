@@ -24,11 +24,14 @@ SLUG_ZH = $(shell echo "$(P)" | tr '-' '_')-zh
 install:
 	uv sync
 
+# ruff 与 pytest 都在 optional-dependencies 的 dev extra 里，而 $(PY) 是
+# `uv run --frozen python`（不带 extra），所以这两个目标必须自己声明 extra，
+# 否则 make test 会直接报 No module named pytest。
 lint:
-	uv run ruff check src/ tasks/
+	uv run --frozen --extra dev ruff check src/ tasks/
 
 test: ## 运行 pipeline/ 单元测试（tasks/project-articles）
-	cd tasks/project-articles && $(PY) -m pytest -q
+	cd tasks/project-articles && uv run --frozen --extra dev python -m pytest -q
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

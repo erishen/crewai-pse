@@ -62,7 +62,10 @@ def test_dedupe_hint_is_not_reported_as_tail_repetition():
 def test_dedupe_drops_orphaned_anchor_caption():
     """块被换成指引句后，块下方那行纯锚点图注不能留下来悬空。"""
     block = "```ts\nconst a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\n```"
-    text = f"## 一\n\n{block}\n\n（`scripts/build-ssr.js:1`–`scripts/build-ssr.js:5`）\n\n甲段。\n\n## 二\n\n{block}\n\n（`scripts/build-ssr.js:1`–`scripts/build-ssr.js:5`）\n\n乙段。\n"
+    text = (
+        f"## 一\n\n{block}\n\n（`scripts/build-ssr.js:1`–`scripts/build-ssr.js:5`）\n\n甲段。\n\n"
+        f"## 二\n\n{block}\n\n（`scripts/build-ssr.js:1`–`scripts/build-ssr.js:5`）\n\n乙段。\n"
+    )
     out, n = polish.dedupe_code_blocks(text, "zh")
     assert n == 1
     assert out.count("scripts/build-ssr.js:1") == 1

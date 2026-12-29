@@ -244,7 +244,11 @@ def guess_highlights(repo_dir: Path) -> str:
                 highlights.append("Web 框架")
         except Exception:
             pass
-    if (repo_dir / "pyproject.toml").exists() or (repo_dir / "setup.py").exists() or (repo_dir / "requirements.txt").exists():
+    if (
+        (repo_dir / "pyproject.toml").exists()
+        or (repo_dir / "setup.py").exists()
+        or (repo_dir / "requirements.txt").exists()
+    ):
         highlights.append("Python")
 
     # ── Skills 仓库特征 ──
@@ -435,7 +439,7 @@ def main():
         print(f'  "desc": "{entry["desc"]}",')
         print(f'  "highlights": "{entry["highlights"]}",')
         print(f'  "source_dir": "{entry["source_dir"]}"')
-        print(f'}}')
+        print('}')
         print()
 
     if unreachable:

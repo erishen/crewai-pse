@@ -6,8 +6,6 @@
 
 import os
 import re
-import subprocess
-import sys
 
 from pipeline import prompts
 from pipeline.blocks import (
@@ -16,8 +14,7 @@ from pipeline.blocks import (
     normalize_faq_blocks,
     normalize_tldr,
 )
-from pipeline.polish import polish_article, report_polish
-from pipeline.config import ARTICLES_DIR, BASE, STANDARD_TAGS_EN
+from pipeline.config import ARTICLES_DIR, STANDARD_TAGS_EN
 from pipeline.frontmatter import (
     clean_code_block_whitespace,
     en_taxonomy,
@@ -30,6 +27,7 @@ from pipeline.frontmatter import (
     set_frontmatter_tags,
     strip_outer_fence,
 )
+from pipeline.polish import polish_article, report_polish
 from pipeline.sanitize import normalize_five_paragraph_headings
 from pipeline.seo import auto_description, generate_excerpt, inject_series_links
 

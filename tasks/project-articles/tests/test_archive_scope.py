@@ -8,8 +8,6 @@ sidecar 运行时守卫同时又会放进 schema 公布的名字 —— 三处�
 import sys
 from pathlib import Path
 
-import pytest
-
 # archive.py 在 tasks/project-articles/ 下，tests/ 的同级目录
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import archive  # noqa: E402

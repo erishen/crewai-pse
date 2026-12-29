@@ -24,21 +24,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 
-# 引导必须最先完成：它设置 sys.path、加载 .env，再导入 crewai 依赖
-from pipeline.bootstrap import (  # noqa: E402
-    CREWAI_PSE_ROOT,
-    BASE,
-    Crew,
-    Process,
-    Task,
-    create_crew,
-    create_writer,
-    set_read_roots,
-    settings,
-)
-
 from openai import OpenAI  # noqa: E402
-
 from pipeline import prompts  # noqa: E402
 from pipeline.blocks import (  # noqa: E402
     auto_generate_faq,
@@ -48,12 +34,25 @@ from pipeline.blocks import (  # noqa: E402
     normalize_faq_blocks,
     normalize_tldr,
 )
+
+# 引导必须最先完成：它设置 sys.path、加载 .env，再导入 crewai 依赖
+from pipeline.bootstrap import (  # noqa: E402
+    BASE,
+    CREWAI_PSE_ROOT,
+    Crew,
+    Process,
+    Task,
+    create_crew,
+    create_writer,
+    set_read_roots,
+    settings,
+)
 from pipeline.config import (
-    MIN_LINE_ANCHORS,  # noqa: E402
     ARTICLES_DIR,
     CREWAI_PSE_LEAK,
     FIVE_PART_SPEC,
     MAX_RANKED_SYMBOLS,
+    MIN_LINE_ANCHORS,  # noqa: E402
     MIN_PROJECT_RELEVANCE,
     MIN_REAL_SOURCE_BLOCKS,
     ROOT,
@@ -884,9 +883,9 @@ def main():
     # 源码字段只对「要生成文章的源码项目」是必需的——纯方法论 / 无源码条目
     # （如已发布清单里的 vibecoding）在 load_projects 的合并表里不参与生成，
     # 只在这里对**选定的项目**校验，给出针对该项目、可操作的报错。
-    for field, label in (("repo", "repo"), ("highlights", "highlights"), ("source_dir", "source_dir")):
-        if field not in p or not str(p.get(field, "")).strip():
-            print(f"❌ [{project_key}] 缺少字段: {field}")
+    for fname, label in (("repo", "repo"), ("highlights", "highlights"), ("source_dir", "source_dir")):
+        if fname not in p or not str(p.get(fname, "")).strip():
+            print(f"❌ [{project_key}] 缺少字段: {fname}")
             print(f"请检查 projects.json 中 {project_key} 的 {label} 是否已填写；")
             print("若这是纯方法论 / 无源码类条目（没有 repo/source_dir），它本就不该出现在待写生成流程里。")
             sys.exit(1)

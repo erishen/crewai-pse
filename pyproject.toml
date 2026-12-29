@@ -30,3 +30,7 @@ select = ["E", "F", "W", "I"]
 # run.py 内含大量中文 prompt 文本（三引号 f-string 与提示词列表），
 # 断行会改变喂给 LLM 的提示内容、破坏防跑题机制，故对该文件豁免行长检查。
 "tasks/project-articles/run.py" = ["E501"]
+# pipeline/prompts.py 与 pipeline/config.py 同样是提示词正文：长句按语义成段
+# 书写，按 120 列硬断会改动喂给模型的文本。
+"tasks/project-articles/pipeline/prompts.py" = ["E501"]
+"tasks/project-articles/pipeline/config.py" = ["E501"]

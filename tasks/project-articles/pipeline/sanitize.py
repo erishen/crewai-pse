@@ -24,7 +24,6 @@ from pipeline.config import (
 )
 from pipeline.frontmatter import strip_outer_fence
 
-
 CODE_BLOCK_RE = re.compile(r"```[\s\S]*?```")
 
 
