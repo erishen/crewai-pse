@@ -5,6 +5,7 @@
 sidecar 运行时守卫同时又会放进 schema 公布的名字 —— 三处口径不一致导致
 归档串台。这里固定「有正文即合法」这一条，并守住 key 的推导规则。
 """
+import json
 import sys
 from pathlib import Path
 
@@ -47,7 +48,16 @@ def test_on_disk_keys_empty_without_wp_dir(monkeypatch):
 
 def test_load_projects_includes_body_only_project(monkeypatch, tmp_path):
     _make_tree(tmp_path, ["zh/legacy-zh.md"])
+    # projects-published.json 仅在本地生成（.gitignore），CI 检出里不存在；
+    # 测试自给最小真值表，避免依赖未跟踪文件。
+    published = tmp_path / "projects-published.json"
+    published.write_text(
+        json.dumps({"resolve-lume": {"repo": "erishen/resolve-lume"}}),
+        encoding="utf-8",
+    )
     monkeypatch.setattr(archive, "WP_TOOLS_DIR", tmp_path)
+    monkeypatch.setattr(archive, "PUBLISHED_FILE", published)
+    monkeypatch.setattr(archive, "PROJECTS_FILE", tmp_path / "projects.json")
     projects = archive._load_projects()
     assert "legacy" in projects
     # json 里已有项目的元数据不能被空字典覆盖
