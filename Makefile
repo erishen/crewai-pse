@@ -1,3 +1,10 @@
+# uv 会把"解析时用的索引"写进 uv.lock（每个包的 registry + 每个产物 URL），而本机
+# shell 里常驻 UV_DEFAULT_INDEX=<国内镜像>；在此索引下锁会被判成"需要更新"，于是
+# 任何一次 uv 解析都会重新解析并顺手把镜像地址写回锁——刚清理过的锁会被下一次
+# make 覆盖。这里强制钉官方索引（用 :=，因为 ?= 会沿用环境里已有的镜像值）；
+# 真需要镜像加速时命令行显式覆盖：make <target> UV_DEFAULT_INDEX=<镜像地址>
+export UV_DEFAULT_INDEX := https://pypi.org/simple
+
 .PHONY: install lint test clean articles articles-free articles-paid publish archive translate translate-free translate-hub translate-agnes translate-paid validate discover sync-links check-links
 
 # 出网代理：优先用环境里已有的 WP_PROXY（容器部署会注入 host.docker.internal 形态），
