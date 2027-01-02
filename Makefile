@@ -35,7 +35,7 @@ install:
 # `uv run --frozen python`（不带 extra），所以这两个目标必须自己声明 extra，
 # 否则 make test 会直接报 No module named pytest。
 lint:
-	uv run --frozen --extra dev ruff check src/ tasks/
+	uv run --frozen --extra dev ruff check src/ tasks/ scripts/
 
 test: ## 运行 pipeline/ 单元测试（tasks/project-articles）
 	cd tasks/project-articles && uv run --frozen --extra dev python -m pytest -q

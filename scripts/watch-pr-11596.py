@@ -155,7 +155,11 @@ def lock_versions():
     """从 uv.lock 读取 crewai / litellm / filelock 版本及源。"""
     text = UV_LOCK.read_text(encoding="utf-8")
     result = {}
-    for m in re.finditer(r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"\n(?:source = \{ registry = "([^"]+)" \}\n)?', text):
+    pattern = (
+        r'\[\[package\]\]\nname = "([^"]+)"\nversion = "([^"]+)"\n'
+        r'(?:source = \{ registry = "([^"]+)" \}\n)?'
+    )
+    for m in re.finditer(pattern, text):
         name, version, source = m.group(1), m.group(2), m.group(3)
         if name in ("crewai", "litellm", "filelock"):
             result[name] = (version, source or "")
@@ -186,7 +190,8 @@ def print_status(pr, fixed_version, locked, all_alerts):
     print("=== Dependabot 告警 ===")
     print(f"  open={len(open_alerts)}")
     for a in litellm_alerts:
-        print(f"  #{a['number']} {a['state']} reason={a.get('dismissed_reason')} ghsa={a['security_advisory']['ghsa_id']}")
+        ghsa = a["security_advisory"]["ghsa_id"]
+        print(f"  #{a['number']} {a['state']} reason={a.get('dismissed_reason')} ghsa={ghsa}")
 
 
 def do_apply(fixed_version):
@@ -210,7 +215,10 @@ def do_apply(fixed_version):
     PYPROJECT.write_text(new_text, encoding="utf-8")
 
     env = os.environ.copy()
-    for k in ("UV_DEFAULT_INDEX", "UV_INDEX_URL", "UV_EXTRA_INDEX_URL", "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy"):
+    for k in (
+        "UV_DEFAULT_INDEX", "UV_INDEX_URL", "UV_EXTRA_INDEX_URL",
+        "http_proxy", "https_proxy", "ALL_PROXY", "all_proxy",
+    ):
         env.pop(k, None)
     env["UV_DEFAULT_INDEX"] = PYPI_INDEX
     print("[uv] uv sync --upgrade-package crewai --upgrade-package litellm")
